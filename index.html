@@ -2,12 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>Alien Invasion</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <canvas id="gameCanvas"></canvas>
+  <div id="gameWrapper">
+    <canvas id="gameCanvas"></canvas>
+  </div>
+  <div id="touchControls">
+    <div id="leftPad">
+      <button class="ctrl-btn" id="btnLeft" aria-label="Move Left">&#9664;</button>
+      <button class="ctrl-btn" id="btnRight" aria-label="Move Right">&#9654;</button>
+    </div>
+    <div id="rightPad">
+      <button class="ctrl-btn shoot-btn" id="btnShoot" aria-label="Shoot">FIRE</button>
+    </div>
+  </div>
   <script src="game.js"></script>
 </body>
 </html>

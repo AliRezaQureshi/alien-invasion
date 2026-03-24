@@ -4,6 +4,23 @@ const ctx = canvas.getContext('2d');
 const W = canvas.width = 800;
 const H = canvas.height = 650;
 
+// ─── Responsive canvas sizing ─────────────────────────────────────────────────
+
+const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
+
+function resizeCanvas() {
+  const controlsH = isTouch() ? (document.getElementById('touchControls').offsetHeight || 100) : 0;
+  const maxW = window.innerWidth;
+  const maxH = window.innerHeight - controlsH;
+  const scale = Math.min(maxW / W, maxH / H, 1);
+  canvas.style.width  = (W * scale) + 'px';
+  canvas.style.height = (H * scale) + 'px';
+}
+window.addEventListener('resize', resizeCanvas);
+// Re-run after layout so touch controls height is known
+window.addEventListener('load', resizeCanvas);
+resizeCanvas();
+
 // ─── Input ───────────────────────────────────────────────────────────────────
 
 const keys = {};
@@ -16,6 +33,38 @@ document.addEventListener('keydown', e => {
   }
 });
 document.addEventListener('keyup', e => { keys[e.code] = false; });
+
+// ─── Touch Controls ───────────────────────────────────────────────────────────
+
+function bindTouchBtn(id, keyCode) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+  const press = e => {
+    e.preventDefault();
+    keys[keyCode] = true;
+    btn.classList.add('pressed');
+  };
+  const release = e => {
+    e.preventDefault();
+    keys[keyCode] = false;
+    btn.classList.remove('pressed');
+  };
+  btn.addEventListener('touchstart',  press,   { passive: false });
+  btn.addEventListener('touchend',    release, { passive: false });
+  btn.addEventListener('touchcancel', release, { passive: false });
+}
+
+bindTouchBtn('btnLeft',  'ArrowLeft');
+bindTouchBtn('btnRight', 'ArrowRight');
+bindTouchBtn('btnShoot', 'Space');
+
+// Tap anywhere (not on control buttons) to start / advance screen
+document.addEventListener('touchstart', e => {
+  const inControls = e.target.closest('#touchControls');
+  if (inControls) return;
+  if (gameState === 'menu' || gameState === 'gameOver') startGame();
+  else if (gameState === 'levelComplete') nextLevel();
+}, { passive: true });
 
 // ─── Stars ───────────────────────────────────────────────────────────────────
 
@@ -615,7 +664,11 @@ function drawMenu() {
   ctx.fillStyle = '#8899cc';
   ctx.font = '16px "Courier New"';
   ctx.textAlign = 'center';
-  ctx.fillText('← → / A D   Move        SPACE / W / ↑   Shoot', W / 2, H / 2 + 55);
+  if (isTouch()) {
+    ctx.fillText('Left/Right arrows to move  •  FIRE to shoot', W / 2, H / 2 + 55);
+  } else {
+    ctx.fillText('← → / A D   Move        SPACE / W / ↑   Shoot', W / 2, H / 2 + 55);
+  }
 
   ctx.fillStyle = '#556688';
   ctx.font = '14px "Courier New"';
@@ -625,7 +678,7 @@ function drawMenu() {
   ctx.globalAlpha = pulse;
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 20px "Courier New"';
-  ctx.fillText('PRESS SPACE TO START', W / 2, H / 2 + 140);
+  ctx.fillText(isTouch() ? 'TAP TO START' : 'PRESS SPACE TO START', W / 2, H / 2 + 140);
   ctx.globalAlpha = 1;
 }
 
@@ -647,14 +700,14 @@ function draw() {
     drawOverlay(
       'GAME OVER', '#ff4455', '#ff0022',
       [`SCORE: ${score}`, `BEST:  ${highScore}`, `LEVEL: ${level}`],
-      'PRESS SPACE TO RETRY'
+      isTouch() ? 'TAP TO RETRY' : 'PRESS SPACE TO RETRY'
     );
   }
   if (gameState === 'levelComplete') {
     drawOverlay(
       'CLEARED!', '#33ff88', '#00ff55',
       [`SCORE: ${score}`, `NEXT → LEVEL ${level + 1}`],
-      'PRESS SPACE TO CONTINUE'
+      isTouch() ? 'TAP TO CONTINUE' : 'PRESS SPACE TO CONTINUE'
     );
   }
 }
