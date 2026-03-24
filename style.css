@@ -1,0 +1,21 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  font-family: 'Courier New', monospace;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  box-shadow: 0 0 40px rgba(0, 80, 255, 0.4), 0 0 80px rgba(0, 40, 120, 0.3);
+  border: 1px solid #1a1a4a;
+}
